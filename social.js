@@ -160,7 +160,7 @@ function openChat(p) {
       const atBottom = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 40;
       msgs.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'msg' + (m.mine ? ' mine' : '') }, m.body,
         m.invite ? el('div', {}, el('a', { href: 'play.html#' + m.invite, text: 'Join table ' + m.invite })) : null,
-        el('small', { text: new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.mine ? (m.read ? ' · Seen' : ' · Sent') : '') }))) : [el('div', { class: 'empty' }, icon('comment'), el('b', { text: 'Say hi to ' + p.username })]));
+        el('small', { text: new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.mine ? (m.read ? ' · Seen' : ' · Sent') : '') }))) : [el('div', { class: 'empty' }, icon('comment'), el('b', { text: 'Say hi to ' + p.username }))]));
       const newest = messages.length ? messages.at(-1).id : null;
       if (first || atBottom || newest !== lastId) msgs.scrollTop = msgs.scrollHeight;
       lastId = newest;
