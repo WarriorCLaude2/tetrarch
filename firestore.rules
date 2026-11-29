@@ -29,7 +29,7 @@ service cloud.firestore {
 
     // Friend request id: from_to.
     match /requests/{id} {
-      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow read: if signedIn() && (resource == null || resource.data.from == me() || resource.data.to == me());
       allow create: if signedIn() && id == me() + '_' + request.resource.data.to
         && request.resource.data.keys().hasOnly(['from', 'to']) && request.resource.data.from == me()
         && request.resource.data.to != me() && !blockedEitherWay(me(), request.resource.data.to)
@@ -39,7 +39,7 @@ service cloud.firestore {
 
     // Friendship id: smallerUid_largerUid. Only made by accepting a request the other player sent you.
     match /friends/{id} {
-      allow read: if signedIn() && me() in resource.data.members;
+      allow read: if signedIn() && (resource == null || me() in resource.data.members);
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['members'])
         && request.resource.data.members.size() == 2 && me() in request.resource.data.members
         && id == pairOf(request.resource.data.members[0], request.resource.data.members[1])
