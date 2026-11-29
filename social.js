@@ -66,7 +66,7 @@ function drawDock() {
   const me = acct && acct.player, local = { displayName: localStorage.getItem('tt-name') || 'Guest', avatar: (localStorage.getItem('tt-avatar') || '').startsWith('data:image/') ? localStorage.getItem('tt-avatar') : '' };
   const row = el('a', { class: 'me-row', href: accountUrl, title: me ? 'Your profile' : 'Log in or sign up' }, av(me || local), el('span', { text: me ? me.username : acct ? 'Pick a username' : 'Log in' }));
   const c = counts(), btn = (name, ic, label, n) => el('button', { class: panel === name ? 'on' : '', title: label, 'aria-label': label, onclick: () => toggle(name) }, icon(ic), n ? el('span', { class: 'dot', text: n > 99 ? '99+' : n }) : null);
-  dock.replaceChildren(row, me ? el('div', { class: 'icons' }, btn('friends', 'user-group', 'Friends', c.requests), btn('messages', 'envelope', 'Messages', c.unread), el('button', { title: 'Settings', 'aria-label': 'Settings', onclick: () => { location.href = accountUrl; } }, icon('gear'))) : null);
+  dock.replaceChildren(row, ...(me ? [el('div', { class: 'icons' }, btn('friends', 'user-group', 'Friends', c.requests), btn('messages', 'envelope', 'Messages', c.unread), el('button', { title: 'Settings', 'aria-label': 'Settings', onclick: () => { location.href = accountUrl; } }, icon("gear")))] : []));
 }
 
 function toggle(name) {
