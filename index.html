@@ -79,8 +79,6 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
     <a class="logo" href="index.html"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</a>
     <a class="item on" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
     <a class="item" href="play.html"><i class="fa-solid fa-chess-pawn"></i> Play</a>
-    <a class="item" href="#account"><i class="fa-solid fa-user-group"></i> Friends <span class="badge" id="navBadge" hidden></span></a>
-    <a class="item me" id="meNav" href="play.html" title="Your profile"></a>
   </nav>
   <main>
     <section class="hero">
@@ -103,19 +101,13 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
   </main>
 </div>
 
-<dialog id="chat"><div class="chat">
-  <header><div id="chatAv"></div><b id="chatName"></b><button class="btn sm" id="chatClose">Close</button></header>
-  <div class="msgs" id="msgs" aria-live="polite"></div>
-  <form id="chatForm"><input id="chatInput" maxlength="500" placeholder="Message" autocomplete="off"><button class="btn go">Send</button></form>
-</div></dialog>
 
 <script type="module">
-import { identity, api, currentAccount, squareAvatar } from './account.js?v=2';
+import { identity, api, currentAccount, squareAvatar } from './account.js?v=3';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) k === 'text' ? e.textContent = attrs[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), attrs[k]) : e.setAttribute(k, attrs[k]); kids.forEach(c => c != null && e.append(c)); return e; };
 const avatar = (p, big) => { const d = el('div', { class: 'av' + (big ? ' big' : '') }); if (p.avatar) d.append(el('img', { src: p.avatar, alt: '' })); else d.textContent = (p.displayName || p.username || '?')[0].toUpperCase(); return d; };
-{ const n = localStorage.getItem('tt-name') || 'Profile', a = localStorage.getItem('tt-avatar'), d = document.createElement('div'); d.className = 'av'; if (a && a.startsWith('data:image/')) { const i = new Image(); i.src = a; i.alt = ''; d.append(i); } else d.textContent = n[0].toUpperCase(); document.getElementById('meNav').append(d, n); }
-let acct = null, friendsData = null, authTab = 'login', notice = '', draftAvatar = '';
+let acct = null, authTab = 'login', notice = '', draftAvatar = '';
 const acc = () => $('acc');
 const errBox = () => el('div', { class: 'err', role: 'alert' });
 async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = e.message || String(e); } finally { btn.disabled = false; } }
@@ -163,87 +155,28 @@ function renderProfileForm(existing) {
   acc().replaceChildren(form);
 }
 
-// ---------- signed in: profile, search, requests, friends, blocked ----------
-async function loadFriends() { friendsData = await api('friends'); }
-function person(p, sub, ...buttons) { return el('div', { class: 'person' }, avatar(p), el('div', { class: 'who' }, el('b', { text: p.displayName }), el('small', { text: '@' + p.username + (sub ? ' · ' + sub : '') })), ...buttons); }
-function act(label, cls, fn) { return el('button', { class: 'btn sm ' + cls, text: label, onclick: async e => { e.target.disabled = true; try { await fn(); await loadFriends(); render(); } catch (x) { alertBox.textContent = x.message; e.target.disabled = false; } } }); }
-let alertBox = errBox(), searchTimer = 0, lastQuery = '';
+
+
+// ---------- signed in: your profile card. Friends and messages live in the bottom-left dock (social.js). ----------
 function render() {
   if (!acct) return renderSignedOut();
   if (!acct.player) return renderProfileForm(null);
-  const me = acct.player, f = friendsData || { friends: [], incoming: [], outgoing: [], blocked: [] };
-  $('accTitle').textContent = 'Friends';
-  alertBox = errBox();
-  const results = el('div', { class: 'body', style: 'padding:0;gap:6px' });
-  const search = el('input', { id: 'search', placeholder: 'Find players by username', autocomplete: 'off', value: lastQuery });
-  const runSearch = async () => {
-    lastQuery = search.value.trim();
-    if (lastQuery.length < 2) return results.replaceChildren();
-    const { players } = await api('search?q=' + encodeURIComponent(lastQuery));
-    const known = u => f.friends.some(x => x.username === u) ? 'Friend' : f.outgoing.some(x => x.username === u) ? 'Requested' : f.incoming.some(x => x.username === u) ? 'Wants to be friends' : '';
-    results.replaceChildren(...(players.length ? players.map(p => person(p, known(p.username), known(p.username) ? null : act('Add friend', 'go', () => api('requests', 'POST', { username: p.username })))) : [el('p', { class: 'note', text: 'No players found.' })]));
-  };
-  search.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => runSearch().catch(e => alertBox.textContent = e.message), 250); };
-  const kids = [
-    person(me, '', el('button', { class: 'btn sm', text: 'Edit', onclick: () => renderProfileForm(me) }), el('button', { class: 'btn sm', text: 'Log out', onclick: async () => { await identity.logout(); acct = null; friendsData = null; render(); } })),
-    el('label', { for: 'search', text: 'Add friends' }), search, results, alertBox,
-  ];
-  if (f.incoming.length) kids.push(el('h3', { text: 'Friend requests' }), ...f.incoming.map(p => person(p, '', act('Accept', 'go', () => api(`requests/${p.username}/accept`, 'POST')), act('Decline', '', () => api(`requests/${p.username}/decline`, 'POST')))));
-  if (f.outgoing.length) kids.push(el('h3', { text: 'Sent requests' }), ...f.outgoing.map(p => person(p, 'waiting', act('Cancel', '', () => api(`requests/${p.username}/cancel`, 'POST')))));
-  kids.push(el('h3', { text: `Friends (${f.friends.length})` }));
-  if (!f.friends.length) kids.push(el('p', { class: 'note', text: 'Search for a username above to add your first friend.' }));
-  f.friends.forEach(p => {
-    const msg = el('button', { class: 'btn sm go', onclick: () => openChat(p) }, 'Message', p.unread ? el('span', { class: 'badge', text: p.unread, style: 'margin-left:6px' }) : null);
-    kids.push(person(p, '', msg, act('Unfriend', '', () => api('friends/' + p.username, 'DELETE')), act('Block', 'warn', () => api('blocks', 'POST', { username: p.username }))));
-  });
-  if (f.blocked.length) kids.push(el('h3', { text: 'Blocked' }), ...f.blocked.map(p => person(p, 'blocked', act('Unblock', '', () => api('blocks/' + p.username, 'DELETE')))));
-  acc().replaceChildren(...kids);
-  if (lastQuery) runSearch().catch(() => {});
-  const waiting = f.incoming.length + f.friends.reduce((n, p) => n + p.unread, 0);
-  $('navBadge').hidden = !waiting; $('navBadge').textContent = waiting;
+  const me = acct.player;
+  $('accTitle').textContent = 'Your account';
+  acc().replaceChildren(
+    el('div', { class: 'person' }, avatar(me, true), el('div', { class: 'who' }, el('b', { text: me.displayName }), el('small', { text: '@' + me.username + ' · ' + (acct.email || '') }))),
+    el('div', { class: 'row' }, el('button', { class: 'btn', text: 'Edit profile', onclick: () => renderProfileForm(me) }), el('button', { class: 'btn', text: 'Log out', onclick: async () => { await identity.logout(); await refresh(); } })),
+    el('p', { class: 'note', text: 'Friends and messages are in the bottom-left corner.' }));
 }
-
-// ---------- chat ----------
-let chatWith = null, chatTimer = 0, lastId = 0;
-function openChat(p) {
-  chatWith = p; lastId = 0;
-  $('chatAv').replaceChildren(avatar(p)); $('chatName').textContent = p.displayName + ' (@' + p.username + ')';
-  $('msgs').replaceChildren(el('p', { class: 'note', text: 'Loading messages…' }));
-  $('chat').showModal(); pollChat(true);
-}
-async function pollChat(first) {
-  clearTimeout(chatTimer);
-  if (!chatWith || !$('chat').open) return;
-  try {
-    const { messages } = await api(`messages/${chatWith.username}?after=0`);
-    const box = $('msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'msg' + (m.mine ? ' mine' : '') }, m.body,
-      m.invite ? el('div', {}, el('a', { class: 'btn sm go', href: 'play.html#' + m.invite, text: 'Join table ' + m.invite, style: 'display:inline-block;margin-top:6px;text-decoration:none' })) : null,
-      el('small', { text: new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.mine ? (m.read ? ' · Seen' : ' · Sent') : '') }))) : [el('p', { class: 'note', text: 'No messages yet. Say hi, or invite them from a table on the Play page.' })]));
-    if (first || atBottom || messages.length && messages.at(-1).id !== lastId) box.scrollTop = box.scrollHeight;
-    lastId = messages.length ? messages.at(-1).id : 0;
-  } catch (e) { $('msgs').append(el('p', { class: 'err', text: e.message })); }
-  chatTimer = setTimeout(pollChat, 3000);
-}
-$('chatForm').onsubmit = async e => {
-  e.preventDefault();
-  const input = $('chatInput'), text = input.value.trim();
-  if (!text || !chatWith) return;
-  input.value = '';
-  try { await api('messages/' + chatWith.username, 'POST', { body: text }); } catch (x) { input.value = text; $('msgs').append(el('p', { class: 'err', text: x.message })); }
-  pollChat(true);
-};
-$('chatClose').onclick = () => $('chat').close();
-$('chat').addEventListener('close', async () => { chatWith = null; clearTimeout(chatTimer); if (acct && acct.player) { await loadFriends().catch(() => {}); render(); } });
 
 async function refresh() {
   acct = await currentAccount();
-  if (acct && acct.player) await loadFriends().catch(e => { alertBox.textContent = e.message; });
   render();
+  window.dispatchEvent(new Event('tetrarch-account'));
 }
 // Confirmation, OAuth and password links land here with a token in the URL hash.
 try { const r = await identity.handleAuthCallback(); if (r && r.type === 'signup') notice = 'Email confirmed. Welcome!'; } catch (e) { notice = e.message; }
 await refresh();
-setInterval(async () => { if (acct && acct.player && !$('chat').open && !document.hidden) { await loadFriends().catch(() => {}); if (!document.activeElement || document.activeElement.id !== 'search') render(); } }, 20000);
 </script>
+<script type="module" src="social.js?v=1"></script>
 </body></html>

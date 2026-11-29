@@ -107,6 +107,18 @@ async function route(path, method, body) {
     };
   }
 
+  if (r === 'GET conversations') {
+    // shortcut: reads every message you are in; fine for small groups, add a per-pair summary doc if chats get huge.
+    const last = {}, unread = {};
+    (await rows(query(collection(db, 'messages'), where('members', 'array-contains', me)))).forEach(d => {
+      const m = d.data(), other = m.from === me ? m.to : m.from;
+      if (!last[other] || m.at > last[other].at) last[other] = m;
+      if (m.to === me && !m.read) unread[other] = (unread[other] || 0) + 1;
+    });
+    const people = await playersByUid(Object.keys(last));
+    return { conversations: people.map(p => ({ ...p, body: last[p.uid].body, mine: last[p.uid].from === me, at: last[p.uid].at, unread: unread[p.uid] || 0 })).sort((a, b) => b.at - a.at) };
+  }
+
   // Everything below acts on one other player, named by username.
   const other = await uidOf(parts[0] === 'requests' || parts[0] === 'blocks' ? body?.username ?? parts[1] : parts[1]);
   if (!other || other === me) fail('No player with that username.');
