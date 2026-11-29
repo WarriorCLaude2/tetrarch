@@ -1,0 +1,73 @@
+rules_version = '2';
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function me() { return request.auth.uid; }
+    function signedIn() { return request.auth != null; }
+    function blockedEitherWay(a, b) {
+      return exists(/databases/$(db)/documents/blocks/$(a + '_' + b)) || exists(/databases/$(db)/documents/blocks/$(b + '_' + a));
+    }
+    function pairOf(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+
+    // Unique usernames: one doc per name, owned by the uid inside it.
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == me()
+                    && name.matches('^[a-z0-9_]{3,20}$');
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me() && request.resource.data.keys().hasOnly(['uid']);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /players/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['username', 'displayName', 'avatar'])
+        && request.resource.data.displayName is string && request.resource.data.displayName.size() > 0 && request.resource.data.displayName.size() <= 18
+        && request.resource.data.avatar is string && request.resource.data.avatar.size() < 20000
+        && getAfter(/databases/$(db)/documents/usernames/$(request.resource.data.username)).data.uid == me();
+    }
+
+    // Friend request id: from_to.
+    match /requests/{id} {
+      allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+      allow create: if signedIn() && id == me() + '_' + request.resource.data.to
+        && request.resource.data.keys().hasOnly(['from', 'to']) && request.resource.data.from == me()
+        && request.resource.data.to != me() && !blockedEitherWay(me(), request.resource.data.to)
+        && exists(/databases/$(db)/documents/players/$(request.resource.data.to));
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+    }
+
+    // Friendship id: smallerUid_largerUid. Only made by accepting a request the other player sent you.
+    match /friends/{id} {
+      allow read: if signedIn() && me() in resource.data.members;
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['members'])
+        && request.resource.data.members.size() == 2 && me() in request.resource.data.members
+        && id == pairOf(request.resource.data.members[0], request.resource.data.members[1])
+        && exists(/databases/$(db)/documents/requests/$(request.resource.data.members[0] == me() ? request.resource.data.members[1] : request.resource.data.members[0]) + '_' + me()));
+      allow delete: if signedIn() && me() in resource.data.members;
+    }
+
+    // Block id: blocker_blocked. Anyone signed in may check a single block doc exists (search hides blocked players).
+    match /blocks/{id} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.blocker == me();
+      allow create: if signedIn() && id == me() + '_' + request.resource.data.blocked
+        && request.resource.data.keys().hasOnly(['blocker', 'blocked']) && request.resource.data.blocker == me();
+      allow delete: if signedIn() && resource.data.blocker == me();
+    }
+
+    match /messages/{id} {
+      allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me() || me() in resource.data.members);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'members', 'pair', 'body', 'invite', 'at', 'read'])
+        && request.resource.data.from == me() && request.resource.data.read == false
+        && request.resource.data.pair == pairOf(me(), request.resource.data.to)
+        && request.resource.data.members == (me() < request.resource.data.to ? [me(), request.resource.data.to] : [request.resource.data.to, me()])
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 500
+        && exists(/databases/$(db)/documents/friends/$(request.resource.data.pair));
+      // Only the recipient, and only to mark it read.
+      allow update: if signedIn() && resource.data.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read == true;
+    }
+  }
+}

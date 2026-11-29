@@ -118,7 +118,7 @@ const avatar = (p, big) => { const d = el('div', { class: 'av' + (big ? ' big' :
 let acct = null, friendsData = null, authTab = 'login', notice = '', draftAvatar = '';
 const acc = () => $('acc');
 const errBox = () => el('div', { class: 'err', role: 'alert' });
-async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = /AuthError|Failed to fetch|404/.test(e.name + ' ' + e.message) && !location.host.endsWith('netlify.app') ? 'Accounts only work on tetrarch.netlify.app, which is paused right now. You can still play without an account.' : e.message || String(e); } finally { btn.disabled = false; } }
+async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = e.message || String(e); } finally { btn.disabled = false; } }
 
 // ---------- signed out: log in / sign up ----------
 async function renderSignedOut() {
