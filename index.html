@@ -110,7 +110,7 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
 </div></dialog>
 
 <script type="module">
-import { identity, api, currentAccount, squareAvatar } from './account.js';
+import { identity, api, currentAccount, squareAvatar } from './account.js?v=2';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) k === 'text' ? e.textContent = attrs[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), attrs[k]) : e.setAttribute(k, attrs[k]); kids.forEach(c => c != null && e.append(c)); return e; };
 const avatar = (p, big) => { const d = el('div', { class: 'av' + (big ? ' big' : '') }); if (p.avatar) d.append(el('img', { src: p.avatar, alt: '' })); else d.textContent = (p.displayName || p.username || '?')[0].toUpperCase(); return d; };

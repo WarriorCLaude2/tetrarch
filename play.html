@@ -476,7 +476,7 @@ if (saved) host(JSON.parse(saved)); else render();
 </script>
 <script type="module">
 // Signed-in players use their account name and picture, and can invite friends to a table.
-import { api, currentAccount } from './account.js';
+import { api, currentAccount } from './account.js?v=2';
 try {
   const a = await currentAccount();
   if (a && a.player) {
