@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script src="https://kit.fontawesome.com/e2a67e046f.js" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tetrarch Chess</title>
 <script>if (/^#[A-Z0-9]{5}$/.test(location.hash)) location.replace('play.html' + location.hash); // old invite links</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
@@ -62,6 +63,7 @@ dialog::backdrop{background:#000a}
   .hero{padding:20px}.facts{grid-template-columns:1fr}
 }
 @media (max-width:480px){.modes{grid-template-columns:1fr}}
+nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -74,9 +76,9 @@ dialog::backdrop{background:#000a}
 <div class="app">
   <nav>
     <a class="logo" href="index.html"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</a>
-    <a class="item on" href="index.html">🏠 Home</a>
-    <a class="item" href="play.html">♟ Play</a>
-    <a class="item" href="#account">👥 Friends <span class="badge" id="navBadge" hidden></span></a>
+    <a class="item on" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
+    <a class="item" href="play.html"><i class="fa-solid fa-chess-pawn"></i> Play</a>
+    <a class="item" href="#account"><i class="fa-solid fa-user-group"></i> Friends <span class="badge" id="navBadge" hidden></span></a>
   </nav>
   <main>
     <section class="hero">

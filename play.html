@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><script src="https://kit.fontawesome.com/e2a67e046f.js" crossorigin="anonymous"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tetrarch Chess</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
@@ -80,6 +81,7 @@ dialog::backdrop{background:#000a}
   aside{margin-top:6px}
 }
 @media (prefers-reduced-motion:reduce){.pc,.mat i{transition:none}}
+nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -96,10 +98,10 @@ dialog::backdrop{background:#000a}
 <div class="app">
   <nav>
     <div class="logo"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</div>
-    <button id="navHome">🏠 <span>Home</span></button>
-    <button id="navPlay">♟ <span>Play</span></button>
-    <button id="navRules">📖 <span>Rules</span></button>
-    <button id="navInvite">🔗 <span>Invite</span></button>
+    <button id="navHome"><i class="fa-solid fa-house"></i> <span>Home</span></button>
+    <button id="navPlay"><i class="fa-solid fa-chess-pawn"></i> <span>Play</span></button>
+    <button id="navRules"><i class="fa-solid fa-book-open"></i> <span>Rules</span></button>
+    <button id="navInvite"><i class="fa-solid fa-link"></i> <span>Invite</span></button>
     <button class="me" id="meBtn" title="Your profile"></button>
   </nav>
   <main>
@@ -198,8 +200,8 @@ const seatColor = (g, s) => T.classic(g) ? CLASSIC_HEX[s] : HEX[s];
 const tintOf = (g, s) => T.classic(g) ? (s ? 'url(#tintB) ' : '') : `url(#tint${s}) `;
 const nameOf = (g, s) => { const p = g.seats && g.seats[s]; return p === BOT ? 'Bot' : p ? g.names[p] || 'Player' : g.seats ? 'Open seat' : T.seatName(g, s); };
 const avatarOf = (g, s) => { const p = g.seats && g.seats[s]; return p && p !== BOT && g.avatars && g.avatars[p] || ''; };
-function avatarEl(src, letter, color, cls = '') { const d = el('div', { class: 'av ' + cls, style: `--c:${color}` }); if (src) d.append(el('img', { src, alt: '' })); else d.textContent = letter; return d; }
-const avatarFor = (g, s) => avatarEl(avatarOf(g, s), g.seats && g.seats[s] === BOT ? '🤖' : nameOf(g, s)[0].toUpperCase(), seatColor(g, s));
+function avatarEl(src, letter, color, cls = '') { const d = el('div', { class: 'av ' + cls, style: `--c:${color}` }); if (src) d.append(el('img', { src, alt: '' })); else if (letter === 'bot') d.append(el('i', { class: 'fa-solid fa-robot' })); else d.textContent = letter; return d; }
+const avatarFor = (g, s) => avatarEl(avatarOf(g, s), g.seats && g.seats[s] === BOT ? 'bot' : nameOf(g, s)[0].toUpperCase(), seatColor(g, s));
 
 // ---------- board rendering ----------
 const flipped = () => !!(state && state.seats && state.seats.includes(myPid) && state.seats.every((p, s) => p !== myPid || s % 2 === 1));
