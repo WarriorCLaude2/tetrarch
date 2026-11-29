@@ -1,466 +1,244 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tetrarch Chess</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<script>if (/^#[A-Z0-9]{5}$/.test(location.hash)) location.replace('play.html' + location.hash); // old invite links</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
 <style>
-:root{--bg:#2c2b28;--side:#211f1d;--panel:#262421;--card:#33312d;--line:#3d3a35;--fg:#ecebe8;--mute:#a19d95;--green:#7cb342;--green-d:#5a8a2a;--light:#ebeed4;--dark:#739552;--s0:#f4c542;--s1:#c0392b;--s2:#6cc4f5;--s3:#6a4bc4;color-scheme:dark;font-family:Figtree,"Segoe UI",system-ui,sans-serif}
-*{box-sizing:border-box}html,body{height:100%}
+:root{--bg:#2c2b28;--side:#211f1d;--panel:#262421;--card:#33312d;--line:#3d3a35;--fg:#ecebe8;--mute:#a19d95;--green:#7cb342;--green-d:#5a8a2a;--red:#e06c5f;color-scheme:dark;font-family:Figtree,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{min-height:100%}
 body{background:var(--bg);color:var(--fg);margin:0;font-size:14px}
+a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
-.app{display:grid;grid-template-columns:170px minmax(0,1fr) 380px;gap:24px;min-height:100%;padding-right:max(16px,env(safe-area-inset-right,0px))}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #6cc4f5;outline-offset:2px}
+.app{display:grid;grid-template-columns:170px minmax(0,1fr);min-height:100vh}
 nav{background:var(--side);padding:14px 10px;display:flex;flex-direction:column;gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px))}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;padding:4px 6px 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;padding:4px 6px 14px;text-decoration:none}
 .logo svg{width:30px;height:30px}
-nav button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-weight:700;font-size:16px;text-align:left}
-nav button:hover{background:#ffffff10}
-.me{margin-top:auto;color:var(--fg)}.me .av{width:28px;height:28px}
-main{display:flex;flex-direction:column;align-items:center;gap:8px;padding-block:14px;min-width:0}
-.bar{width:var(--bw);display:flex;justify-content:space-between;gap:8px}
-.chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:6px;min-width:0;border:2px solid transparent}
-.chip.turn{background:#ffffff12;border-color:var(--c)}
-.av{width:34px;height:34px;border-radius:4px;background:var(--c);display:grid;place-items:center;font-weight:800;color:#1b1a18;flex:none;overflow:hidden}
-.av img{width:100%;height:100%;object-fit:cover}
-.chip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip small{color:var(--mute)}
-.wrap{display:flex;gap:8px;width:calc(var(--bw) + 18px)}
-.mat{width:10px;border-radius:2px;background:#403d39;position:relative;overflow:hidden}
-.mat i{position:absolute;left:0;right:0;bottom:0;background:#f2f1ee;transition:height .3s}
-.board{position:relative;width:var(--bw);border-radius:4px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 24px #0006}
-.sq{position:absolute;width:var(--cw);height:12.5%}
-.sq span{position:absolute;font-weight:800;font-size:clamp(8px,1.3vw,13px)}
-.sq .r{top:2px;left:4px}.sq .f{bottom:1px;right:4px}
-.hl{position:absolute;width:var(--cw);height:12.5%;pointer-events:none}
-.last{background:#f6eb72aa}.sel{background:#f6eb72cc}.danger{background:radial-gradient(#ff3b30 0%,#e0302088 45%,transparent 75%)}
-.hover{box-shadow:inset 0 0 0 4px #ffffffcc}
-.dot::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#00000030}
-.ring::after{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid #00000030}
-.pc{position:absolute;width:var(--cw);height:12.5%;transition:transform .18s ease;z-index:2;pointer-events:none}
-.pc img{width:100%;height:100%;display:block}
-.pc.drag{transition:none;z-index:9}.pc.drag img{transform:scale(1.15)}
-aside{background:var(--panel);margin-block:14px;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
-aside h1{margin:0;padding:16px;text-align:center;font-size:18px;background:#1f1e1c}
-.herald{display:flex;gap:12px;align-items:flex-start;padding:18px 16px}
-.herald .face{width:64px;height:64px;flex:none;border-radius:10px;background:linear-gradient(160deg,#5a8a2a,#2f4a17);display:grid;place-items:center}
-.bubble{background:#fff;color:#22201d;border-radius:12px;padding:12px 14px;font-weight:600;line-height:1.35;position:relative}
-.bubble::before{content:"";position:absolute;left:-7px;top:18px;border:8px solid transparent;border-right-color:#fff;border-left:0}
-.body{padding:0 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
-.opt{background:var(--card);border-radius:8px;padding:12px 14px;text-align:left;border:2px solid transparent}
-.opt b{font-size:16px;display:block}.opt small{color:var(--mute)}
-.opt.on{border-color:var(--green)}.opt:disabled{opacity:.45;cursor:not-allowed}
+nav a.item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-weight:700;font-size:16px;text-decoration:none}
+nav a.item:hover,nav a.item.on{background:#ffffff10}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px 24px;align-items:start}
+.hero{background:var(--panel);border-radius:10px;padding:32px;display:flex;flex-direction:column;gap:18px}
+.hero h1{margin:0;font-size:clamp(30px,4vw,46px);line-height:1.05;text-wrap:balance}
+.hero p{margin:0;color:var(--mute);font-size:16px;max-width:56ch;line-height:1.5}
+.pieces{display:flex;gap:4px}.pieces img{width:clamp(36px,6vw,64px)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{display:block;text-decoration:none;background:var(--green);border-radius:10px;padding:18px 20px;box-shadow:0 5px 0 var(--green-d);font-weight:800;font-size:22px}
+.mode small{display:block;font-weight:600;font-size:13px;opacity:.85;margin-top:2px}
+.mode.alt{background:var(--card);box-shadow:0 5px 0 #23211f}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fact{background:var(--card);border-radius:8px;padding:14px}.fact b{display:block;font-size:15px}.fact span{color:var(--mute)}
+aside{background:var(--panel);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+aside h2{margin:0;padding:16px;text-align:center;font-size:18px;background:#1f1e1c}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px}
 label{color:var(--mute);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 input{font:inherit;color:var(--fg);background:#1c1b19;border:1px solid var(--line);border-radius:6px;padding:10px;width:100%}
 .row{display:flex;gap:8px;align-items:center}
 .btn{background:var(--card);padding:9px 12px;border-radius:6px;font-weight:700;white-space:nowrap}
-.btn:hover{background:#403d38}
-.play{margin:0 16px 16px;background:var(--green);border-radius:10px;padding:18px;font-size:24px;font-weight:800;box-shadow:0 5px 0 var(--green-d);text-shadow:0 1px 0 #0004}
-.play:hover{filter:brightness(1.08)}.play:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
-.seat{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:6px;padding:6px 8px}
-.seat .c{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
-.seat span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seat .btn{padding:5px 9px;font-size:13px}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1c1b19;border-radius:8px;padding:4px}
-.seg button{padding:9px;border-radius:6px;font-weight:800;color:var(--mute)}.seg button.on{background:var(--card);color:var(--fg)}
-.who{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:8px 10px}.who b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pfp{width:88px;height:88px;border-radius:10px;font-size:34px}
-.moves{flex:1;min-height:90px;max-height:240px;overflow:auto;background:#1f1e1c;border-radius:6px;padding:6px 8px;font-variant-numeric:tabular-nums;font-size:13px}
-.moves div{display:grid;grid-template-columns:26px repeat(var(--n),1fr);gap:4px;padding:2px 0}
-.moves i{font-style:normal;border-left:3px solid var(--c);padding-left:4px;white-space:nowrap}
-.status{font-size:12px;color:var(--mute)}
-dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;max-width:640px;width:calc(100% - 32px);padding:0}
+.btn:hover{background:#403d38}.btn.go{background:var(--green-d)}.btn.warn{color:var(--red)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#1c1b19;border-radius:8px;padding:4px}
+.tabs button{padding:9px;border-radius:6px;font-weight:800;color:var(--mute)}.tabs button.on{background:var(--card);color:var(--fg)}
+.err{color:var(--red);min-height:1em}.note{color:var(--mute);line-height:1.45}
+.av{width:36px;height:36px;border-radius:6px;background:var(--green);display:grid;place-items:center;font-weight:800;color:#1b1a18;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}.av.big{width:64px;height:64px;font-size:26px}
+.person{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:8px 10px}
+.person .who{flex:1;min-width:0}.person b,.person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person small{color:var(--mute)}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;font-weight:800}
+h3{margin:6px 0 0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;gap:8px;align-items:center}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;width:min(520px,calc(100% - 24px));padding:0}
 dialog::backdrop{background:#000a}
-.rules{padding:20px 24px;line-height:1.5;max-height:80vh;overflow:auto}
-.rules h2{margin:0 0 6px}.rules h3{margin:16px 0 4px}.rules li{margin:3px 0}
-.ok{color:#9ccc65}.no{color:#ff8a80}
+.chat{display:flex;flex-direction:column;height:min(640px,85vh)}
+.chat header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1f1e1c}.chat header b{flex:1}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:78%;background:var(--card);border-radius:12px;padding:8px 12px;line-height:1.4;word-wrap:break-word}
+.msg.mine{align-self:flex-end;background:#3d5a26}.msg small{display:block;color:var(--mute);font-size:11px;margin-top:2px}
+.chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 @media (max-width:980px){
-  .app{grid-template-columns:1fr;gap:0;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-  nav{flex-direction:row;align-items:center;padding:8px 0;background:none}
-  .logo{padding:0;margin-right:auto;font-size:20px}nav button span{display:none}.me{margin:0}
-  aside{margin-top:6px}
+  .app{grid-template-columns:1fr}
+  nav{flex-direction:row;align-items:center;padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))}
+  .logo{padding:0;margin-right:auto;font-size:20px}
+  main{grid-template-columns:1fr;padding:12px max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
+  .hero{padding:20px}.facts{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){.pc,.mat i{transition:none}}
+@media (max-width:480px){.modes{grid-template-columns:1fr}}
 </style>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <filter id="tint0" color-interpolation-filters="sRGB"><feColorMatrix values="0.957 0 0 0 0 0 0.773 0 0 0 0 0 0.259 0 0 0 0 0 1 0"/></filter>
-    <filter id="tint1" color-interpolation-filters="sRGB"><feColorMatrix values="0.753 0 0 0 0 0 0.224 0 0 0 0 0 0.169 0 0 0 0 0 1 0"/></filter>
-    <filter id="tint2" color-interpolation-filters="sRGB"><feColorMatrix values="0.424 0 0 0 0 0 0.769 0 0 0 0 0 0.961 0 0 0 0 0 1 0"/></filter>
-    <filter id="tint3" color-interpolation-filters="sRGB"><feColorMatrix values="0.416 0 0 0 0 0 0.294 0 0 0 0 0 0.769 0 0 0 0 0 1 0"/></filter>
-    <filter id="tintB" color-interpolation-filters="sRGB"><feColorMatrix values="0.290 0 0 0 0 0 0.278 0 0 0 0 0 0.267 0 0 0 0 0 1 0"/></filter>
-    <g id="crown"><path d="M8 40l-4-24 11 9 9-17 9 17 11-9-4 24z" fill="#f4c542" stroke="#1d1b18" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="40" width="32" height="6" rx="2" fill="#f4c542" stroke="#1d1b18" stroke-width="3"/></g>
-  </defs>
-</svg>
-
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="t0" color-interpolation-filters="sRGB"><feColorMatrix values="0.957 0 0 0 0 0 0.773 0 0 0 0 0 0.259 0 0 0 0 0 1 0"/></filter>
+  <filter id="t1" color-interpolation-filters="sRGB"><feColorMatrix values="0.753 0 0 0 0 0 0.224 0 0 0 0 0 0.169 0 0 0 0 0 1 0"/></filter>
+  <filter id="t2" color-interpolation-filters="sRGB"><feColorMatrix values="0.424 0 0 0 0 0 0.769 0 0 0 0 0 0.961 0 0 0 0 0 1 0"/></filter>
+  <filter id="t3" color-interpolation-filters="sRGB"><feColorMatrix values="0.416 0 0 0 0 0 0.294 0 0 0 0 0 0.769 0 0 0 0 0 1 0"/></filter>
+  <g id="crown"><path d="M8 40l-4-24 11 9 9-17 9 17 11-9-4 24z" fill="#f4c542" stroke="#1d1b18" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="40" width="32" height="6" rx="2" fill="#f4c542" stroke="#1d1b18" stroke-width="3"/></g>
+</defs></svg>
 <div class="app">
   <nav>
-    <div class="logo"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</div>
-    <button id="navPlay">♟ <span>Play</span></button>
-    <button id="navRules">📖 <span>Rules</span></button>
-    <button id="navInvite">🔗 <span>Invite</span></button>
-    <button class="me" id="meBtn" title="Your profile"></button>
+    <a class="logo" href="index.html"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</a>
+    <a class="item on" href="index.html">🏠 Home</a>
+    <a class="item" href="play.html">♟ Play</a>
+    <a class="item" href="#account">👥 Friends <span class="badge" id="navBadge" hidden></span></a>
   </nav>
   <main>
-    <div class="bar" id="topBar"></div>
-    <div class="wrap"><div class="mat" title="Material balance"><i id="matW"></i></div><div class="board" id="board"></div></div>
-    <div class="bar" id="botBar"></div>
+    <section class="hero">
+      <div class="pieces" aria-hidden="true">
+        <img src="pieces/k.png" alt="" style="filter:url(#t0)"><img src="pieces/q.png" alt="" style="filter:url(#t2)"><img src="pieces/n.png" alt="" style="filter:url(#t1)"><img src="pieces/r.png" alt="" style="filter:url(#t3)">
+      </div>
+      <h1>Chess for four. Two teams, four kings.</h1>
+      <p>Team up with a friend on a 10×8 board. Turns go White 1, Black 1, White 2, Black 2, so your partner always moves between your turns. Capture either enemy king to win. Or play a normal 1v1 game.</p>
+      <div class="modes">
+        <a class="mode" href="play.html?mode=2v2">Play 2v2<small>Tetrarch, four players or bots</small></a>
+        <a class="mode alt" href="play.html?mode=1v1">Play 1v1<small>Classic chess</small></a>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>Play with friends</b><span>Send a table link. Anyone can join from a browser.</span></div>
+        <div class="fact"><b>Bots fill gaps</b><span>Any empty seat can be a bot.</span></div>
+        <div class="fact"><b>Accounts</b><span>Add friends, chat, and send table invites.</span></div>
+      </div>
+    </section>
+    <aside id="account"><h2 id="accTitle">Your account</h2><div class="body" id="acc"><p class="note">Loading…</p></div></aside>
   </main>
-  <aside>
-    <h1 id="panelTitle">Play</h1>
-    <div class="herald"><div class="face"><svg viewBox="0 0 48 50" width="40"><use href="#crown"/></svg></div><div class="bubble" id="bubble" aria-live="polite"></div></div>
-    <div class="body" id="panelBody"></div>
-    <button class="play" id="bigBtn">Play</button>
-  </aside>
 </div>
 
-<dialog id="profile"><form method="dialog" class="rules">
-  <h2>Your profile</h2>
-  <div class="row" style="gap:16px;margin:12px 0">
-    <div id="pfPic"></div>
-    <div style="display:flex;flex-direction:column;gap:8px">
-      <label class="btn" for="pfFile" style="text-transform:none;letter-spacing:0;color:var(--fg);font-size:14px;cursor:pointer">Upload picture</label>
-      <button type="button" class="btn" id="pfClear">Remove picture</button>
-    </div>
-    <input type="file" id="pfFile" accept="image/*" hidden>
-  </div>
-  <label for="pfName">Name</label>
-  <input id="pfName" maxlength="18" autocomplete="nickname">
-  <p class="status">Saved in this browser. Other players see your name and picture when you join their table.</p>
-  <div class="row"><button class="btn" id="pfSave" value="save" style="background:var(--green-d)">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
-</form></dialog>
-
-<dialog id="rules"><div class="rules">
-  <h2>Tetrarch rules</h2>
-  <p>Two modes: <b>2v2 Tetrarch</b>, the four-player team game, and <b>1v1 Classic</b>, normal chess. Any open seat can be filled by a bot.</p>
-  <h3>2v2: board and seats</h3>
-  <p>A 10×8 board (files a–j). Two teams, White and Black. Each team has two players, and each player commands a full army with its own king. Each player's pieces are their own colour: White 1 gold, White 2 blue, Black 1 red, Black 2 purple.</p>
-  <ul>
-    <li><b style="color:var(--s0)">White 1</b> commands White's a–e army, <b style="color:var(--s2)">White 2</b> the f–j army.</li>
-    <li><b style="color:var(--s1)">Black 1</b> commands Black's a–e army, <b style="color:var(--s3)">Black 2</b> the f–j army.</li>
-    <li>Turn order: White 1 → Black 1 → White 2 → Black 2, then repeat. Your partner always moves between your turns.</li>
-  </ul>
-  <h3>2v2: how to win</h3>
-  <ul><li>There is no check and no checkmate. Kings are captured like any piece. <b>Capture either enemy king and your team wins at once.</b> A king in danger glows red.</li>
-  <li>A player can resign for their team.</li></ul>
-  <h3 class="ok">2v2: legal</h3>
-  <ul>
-    <li>Moving your own pieces (your colour) on your turn, with normal chess movement: king 1 square, queen/rook/bishop slide, knight jumps in an L, pawns go forward 1 (2 from their start rank) and capture diagonally.</li>
-    <li>Capturing any piece of the enemy team, including a king (that wins).</li>
-    <li>Moving your king onto an attacked square, or leaving it attacked. It is legal, just risky.</li>
-    <li>Castling outward: your unmoved king and your own unmoved rook, empty squares between. King moves 2 toward the rook, rook jumps beside it. Allowed even when squares are attacked.</li>
-    <li>En passant, but only by the very next player, right after an enemy pawn's double step.</li>
-    <li>Pawns reaching the far rank become queens automatically.</li>
-    <li>If you have no legal move, your turn is skipped automatically.</li>
-  </ul>
-  <h3 class="no">2v2: illegal</h3>
-  <ul>
-    <li>Moving out of turn, or moving your partner's or the enemy's pieces.</li>
-    <li>Capturing your own or your partner's pieces. Partner pieces block you like your own.</li>
-    <li>Jumping over pieces with anything except a knight.</li>
-    <li>Castling toward the centre, with your partner's rook, or after king or rook has moved.</li>
-    <li>Promoting to anything but a queen. Passing on purpose. Taking back moves.</li>
-  </ul>
-  <h3>1v1 Classic</h3>
-  <p>Normal chess on 8×8: check, checkmate, stalemate, castling on both sides (not out of, through or into check), en passant. Pawns promote to a queen automatically. There is no draw by repetition or the 50-move rule, so offer a draw by agreeing to resign or start a rematch.</p>
-  <h3>Bots</h3>
-  <p>Press <b>Bot</b> on any seat to let the computer play it. It grabs material and avoids leaving pieces hanging, but it does not plan ahead. Press <b>Sit</b> or <b>Me</b> to take the seat back.</p>
-  <h3>Play online</h3>
-  <p>Press Play to create a table, then send the link. Friends open it and get the next open seat. The table lives in the creator's browser tab, so the creator should keep it open.</p>
-  <p><button class="btn" id="closeRules">Close</button></p>
+<dialog id="chat"><div class="chat">
+  <header><div id="chatAv"></div><b id="chatName"></b><button class="btn sm" id="chatClose">Close</button></header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <form id="chatForm"><input id="chatInput" maxlength="500" placeholder="Message" autocomplete="off"><button class="btn go">Send</button></form>
 </div></dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script src="engine.js"></script>
-<script>
-const T = window.Tetrarch, $ = id => document.getElementById(id), boardEl = $('board');
-const HEX = ['#f4c542', '#c0392b', '#6cc4f5', '#6a4bc4'], CLASSIC_HEX = ['#f2f0ea', '#4a4744'];
-const ARMY = ['a–e', 'a–e', 'f–j', 'f–j'], HUE = ['gold', 'red', 'blue', 'purple'];
-const PREFIX = 'tetrarch-2v2-', BOT = 'bot';
-const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} } };
-const myPid = store.get('tt-pid') || Math.random().toString(36).slice(2, 10); store.set('tt-pid', myPid);
-const clean = s => String(s || '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 18) || 'Player';
-const validAvatar = a => typeof a === 'string' && a.length < 20000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a) ? a : '';
-let profile = { name: clean(store.get('tt-name') || 'Player ' + Math.floor(Math.random() * 900 + 100)), avatar: validAvatar(store.get('tt-avatar')) };
-const inArtifact = !!window.claude;
-let state = null, role = null, peer = null, conn = null, conns = [], net = 'off', where = inArtifact ? 'local' : 'online', mode = store.get('tt-mode') === '1v1' ? '1v1' : '2v2';
-let sel = -1, drag = null, pieceEls = new Map(), botTimer = 0, shownMode = null;
-const code = () => (location.hash.slice(1).match(/^[A-Z0-9]{5}$/) || [])[0];
-const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) k === 'text' ? e.textContent = attrs[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), attrs[k]) : e.setAttribute(k, attrs[k]); kids.forEach(c => c && e.append(c)); return e; };
+<script type="module">
+import { identity, api, currentAccount, squareAvatar } from './account.js';
+const $ = id => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) k === 'text' ? e.textContent = attrs[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), attrs[k]) : e.setAttribute(k, attrs[k]); kids.forEach(c => c != null && e.append(c)); return e; };
+const avatar = (p, big) => { const d = el('div', { class: 'av' + (big ? ' big' : '') }); if (p.avatar) d.append(el('img', { src: p.avatar, alt: '' })); else d.textContent = (p.displayName || p.username || '?')[0].toUpperCase(); return d; };
+let acct = null, friendsData = null, authTab = 'login', notice = '', draftAvatar = '';
+const acc = () => $('acc');
+const errBox = () => el('div', { class: 'err', role: 'alert' });
+async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = e.message || String(e); } finally { btn.disabled = false; } }
 
-// ---------- who sits where ----------
-const g0 = () => state || T.newGame(mode);
-const seatColor = (g, s) => T.classic(g) ? CLASSIC_HEX[s] : HEX[s];
-const tintOf = (g, s) => T.classic(g) ? (s ? 'url(#tintB) ' : '') : `url(#tint${s}) `;
-const nameOf = (g, s) => { const p = g.seats && g.seats[s]; return p === BOT ? 'Bot' : p ? g.names[p] || 'Player' : g.seats ? 'Open seat' : T.seatName(g, s); };
-const avatarOf = (g, s) => { const p = g.seats && g.seats[s]; return p && p !== BOT && g.avatars && g.avatars[p] || ''; };
-function avatarEl(src, letter, color, cls = '') { const d = el('div', { class: 'av ' + cls, style: `--c:${color}` }); if (src) d.append(el('img', { src, alt: '' })); else d.textContent = letter; return d; }
-const avatarFor = (g, s) => avatarEl(avatarOf(g, s), g.seats && g.seats[s] === BOT ? '🤖' : nameOf(g, s)[0].toUpperCase(), seatColor(g, s));
-
-// ---------- board rendering ----------
-const flipped = () => !!(state && state.seats && state.seats.includes(myPid) && state.seats.every((p, s) => p !== myPid || s % 2 === 1));
-const pos = i => { const w = T.width(g0()), f = i % w, r = Math.floor(i / w), fl = flipped(); return { x: fl ? w - 1 - f : f, y: fl ? r : 7 - r }; };
-const place = i => { const { x, y } = pos(i); return `left:${x * 100 / T.width(g0())}%;top:${y * 12.5}%`; };
-function sizeBoard() {
-  const w = T.width(g0()), m = document.querySelector('main');
-  document.documentElement.style.setProperty('--bw', Math.max(260, Math.min(m.clientWidth - 18, (innerHeight - 150) * w / 8, 900)) + 'px');
-  boardEl.style.aspectRatio = w + '/8'; boardEl.style.setProperty('--cw', 100 / w + '%');
-}
-function render() {
-  const g = g0(), w = T.width(g);
-  if (shownMode !== w) { shownMode = w; pieceEls.forEach(e => e.remove()); pieceEls.clear(); sizeBoard(); }
-  boardEl.querySelectorAll('.sq,.hl').forEach(e => e.remove());
-  const frag = document.createDocumentFragment();
-  for (let i = 0; i < w * 8; i++) {
-    const { x, y } = pos(i), f = i % w, r = Math.floor(i / w), dark = (f + r) % 2 === 0;
-    const s = el('div', { class: 'sq', style: `${place(i)};background:${dark ? 'var(--dark)' : 'var(--light)'};color:${dark ? 'var(--light)' : 'var(--dark)'}` });
-    if (x === 0) s.append(el('span', { class: 'r', text: r + 1 }));
-    if (y === 7) s.append(el('span', { class: 'f', text: 'abcdefghij'[f] }));
-    frag.append(s);
-  }
-  boardEl.prepend(frag);
-  const mark = (i, cls) => boardEl.append(el('div', { class: 'hl ' + cls, style: place(i) }));
-  const last = [...g.history].reverse().find(h => !h.pass);
-  if (last) { mark(last.from, 'last'); mark(last.to, 'last'); }
-  T.kingsInDanger(g).forEach(i => mark(i, 'danger'));
-  if (sel >= 0) { mark(sel, 'sel'); T.movesFrom(g, sel).forEach(m => mark(m.to, g.board[m.to] || m.ep != null ? 'ring' : 'dot')); }
-  const seen = new Set();
-  g.board.forEach((p, i) => {
-    if (!p) return;
-    seen.add(p.id);
-    let e = pieceEls.get(p.id);
-    if (!e) { e = el('div', { class: 'pc' }); pieceEls.set(p.id, e); boardEl.append(e); }
-    const src = `pieces/${p.k}.png`, filter = tintOf(g, p.s) + 'drop-shadow(0 2px 1px #0005)'; // white art, tinted per owner
-    if (!e.firstChild || e.firstChild.getAttribute('src') !== src || e.firstChild.style.filter !== filter) e.replaceChildren(el('img', { src, alt: '', draggable: 'false', style: 'filter:' + filter }));
-    const { x, y } = pos(i);
-    if (!drag || drag.id !== p.id) e.style.transform = `translate(${x * 100}%,${y * 100}%)`;
-  });
-  for (const [id, e] of pieceEls) if (!seen.has(id)) { e.remove(); pieceEls.delete(id); }
-  const m = T.material(g); $('matW').style.height = (m[0] / (m[0] + m[1] || 1) * 100) + '%';
-  renderBars(); renderPanel();
-}
-function renderBars() {
-  const g = g0(), fl = flipped();
-  const chip = s => el('div', { class: 'chip' + (state && !g.result && g.turn === s ? ' turn' : ''), style: `--c:${seatColor(g, s)}` },
-    avatarFor(g, s), el('div', {}, el('b', { text: nameOf(g, s) }), el('small', { text: T.classic(g) ? T.seatName(g, s) : `${T.seatName(g, s)} · ${ARMY[s]}` })));
-  const pair = team => T.classic(g) ? [team] : fl ? [team + 2, team] : [team, team + 2];
-  $('topBar').replaceChildren(...pair(fl ? 0 : 1).map(chip));
-  $('botBar').replaceChildren(...pair(fl ? 1 : 0).map(chip));
-}
-
-// ---------- panel ----------
-function bubbleText() {
-  if (!state) {
-    if (code()) return `You're invited to table ${code()}. Check your name and picture, then join.`;
-    return mode === '1v1' ? 'Classic chess on 8×8. Play a friend online, pass one device around, or put a bot in the other seat.'
-      : 'Two teams, four armies, four kings on one 10×8 board. Capture either enemy king to win. Empty seats can be bots.';
-  }
-  const g = state, s = g.turn, colour = T.classic(g) ? ['white', 'black'][s] : HUE[s];
-  if (g.result) return g.result.winner == null ? `Draw. ${g.result.reason}.` : `${T.TEAMS[g.result.winner]} wins! ${g.result.reason}.`;
-  const danger = T.kingsInDanger(g).filter(i => g.seats[g.board[i].s] === myPid).map(i => T.sqName(i, T.width(g)));
-  const warn = danger.length ? (T.classic(g) ? ' Your king is in check!' : ` Watch out: your king on ${danger.join(', ')} is under attack!`) : '';
-  if (!g.seats[s]) return `${T.seatName(g, s)} is an open seat. Send the invite link, or press Bot on that seat.` + warn;
-  if (g.seats[s] === myPid) return `Your move as ${T.seatName(g, s)}. Drag one of your ${colour} pieces.` + warn;
-  return `${nameOf(g, s)} (${T.seatName(g, s)}) is thinking…` + warn;
-}
-const whoRow = () => el('div', { class: 'who' }, avatarEl(profile.avatar, profile.name[0].toUpperCase(), 'var(--green)'), el('b', { text: profile.name }), el('button', { class: 'btn', text: 'Edit profile', onclick: openProfile }));
-function renderPanel() {
-  $('bubble').textContent = bubbleText();
-  $('meBtn').replaceChildren(avatarEl(profile.avatar, profile.name[0].toUpperCase(), 'var(--green)'), el('span', { text: profile.name }));
-  const body = $('panelBody'), big = $('bigBtn');
-  big.hidden = false;
-  if (!state) {
-    $('panelTitle').textContent = 'Play';
-    if (code()) { body.replaceChildren(whoRow()); big.textContent = 'Join table'; big.onclick = () => join(code()); return; }
-    const segBtn = (m, t) => el('button', { class: mode === m ? 'on' : '', text: t, onclick: () => { mode = m; store.set('tt-mode', m); render(); } });
-    const opt = (m, title, sub, dis) => el('button', { class: 'opt' + (where === m ? ' on' : ''), onclick: () => { where = m; renderPanel(); }, ...(dis ? { disabled: '' } : {}) }, el('b', { text: title }), el('small', { text: sub }));
-    const joinIn = el('input', { id: 'joinCode', placeholder: 'Code, e.g. K7Q2M', maxlength: 5 });
-    body.replaceChildren(whoRow(),
-      el('div', { class: 'seg' }, segBtn('2v2', '2v2 · Tetrarch'), segBtn('1v1', '1v1 · Classic')),
-      opt('online', 'Online table', inArtifact ? 'Needs the standalone site (this preview cannot open network connections).' : 'Get a link, friends join live from any browser. Fill empty seats with bots.', inArtifact),
-      opt('local', 'This device', 'Pass and play on one screen. Turn any seat into a bot.'),
-      el('label', { for: 'joinCode', text: 'Have a code?' }),
-      el('div', { class: 'row' }, joinIn, el('button', { class: 'btn', text: 'Join', onclick: () => { const c = joinIn.value.toUpperCase().trim(); if (/^[A-Z0-9]{5}$/.test(c)) { location.hash = c; join(c); } } })));
-    big.textContent = 'Play'; big.onclick = () => where === 'local' ? startLocal() : host();
-    return;
-  }
-  const g = state, kids = [];
-  $('panelTitle').textContent = (T.classic(g) ? '1v1 · ' : '2v2 · ') + (g.local ? 'This device' : `Table ${g.code}`);
-  if (!g.local) kids.push(el('div', { class: 'status', text: { on: '● Online', wait: '● Connecting…', off: '● Offline: ' + (role === 'host' ? 'nobody can join right now' : 'trying to reconnect') }[net] || '' }),
-    el('div', { class: 'row' }, el('input', { id: 'link', readonly: '', value: inviteUrl() }), el('button', { class: 'btn', text: 'Copy', onclick: copyLink })));
-  const b = (text, msg) => el('button', { class: 'btn', text, onclick: () => act(msg) });
-  g.seats.forEach((p, s) => {
-    const btns = g.local ? [p === BOT ? b('Me', { t: 'sit', seat: s }) : b('Bot', { t: 'bot', seat: s })]
-      : !p ? [b('Sit', { t: 'sit', seat: s }), b('Bot', { t: 'bot', seat: s })]
-      : p === BOT ? [b('Sit', { t: 'sit', seat: s }), b('Remove', { t: 'unbot', seat: s })]
-      : p === myPid ? [b('Leave', { t: 'stand', seat: s })] : [];
-    kids.push(el('div', { class: 'seat', style: `--c:${seatColor(g, s)}` }, el('i', { class: 'c' }),
-      el('span', { text: `${T.seatName(g, s)}${T.classic(g) ? '' : ' (' + ARMY[s] + ')'}: ${p ? nameOf(g, s) : 'open'}${p === myPid && !g.local ? ' (you)' : ''}` }), ...btns));
-  });
-  const mv = el('div', { class: 'moves', style: `--n:${T.nSeats(g)}` });
-  let round = null, n = 0;
-  g.history.forEach(h => {
-    if (h.seat === 0 || !round) { round = el('div', {}, el('span', { text: ++n + '.' })); for (let i = 0; i < h.seat; i++) round.append(el('i', { style: 'border:0' })); mv.append(round); }
-    round.append(el('i', { style: `--c:${seatColor(g, h.seat)}`, text: T.notation(h, T.width(g)) }));
-  });
-  if (!g.history.length) mv.append(el('span', { class: 'status', text: 'Moves appear here.' }));
-  kids.push(mv);
-  const mySeat = g.local ? (g.seats[g.turn] === myPid ? g.turn : -1) : g.seats.indexOf(myPid);
-  kids.push(el('div', { class: 'row' },
-    el('button', { class: 'btn', text: 'Rules', onclick: () => $('rules').showModal() }),
-    !g.result && mySeat >= 0 ? b('Resign', { t: 'resign', seat: mySeat }) : null,
-    el('button', { class: 'btn', text: 'Leave table', onclick: leave })));
-  body.replaceChildren(...kids);
-  mv.scrollTop = mv.scrollHeight;
-  if (g.result && role === 'host') { big.textContent = 'Rematch'; big.onclick = () => act({ t: 'new' }); }
-  else if (!g.local && g.seats.includes(null)) { big.textContent = 'Copy invite link'; big.onclick = copyLink; }
-  else big.hidden = true;
-}
-const inviteUrl = () => location.href.split('#')[0] + '#' + (state && state.code || '');
-function copyLink() { navigator.clipboard.writeText(inviteUrl()).then(() => say('Link copied. Send it to your friends.'), () => { const i = $('link'); if (i) i.select(); say('Select the link and copy it.'); }); }
-function say(t) { $('bubble').textContent = t; }
-
-// ---------- profile (kept in this browser, shared with the table on join) ----------
-let draft = null;
-function drawPfp() { $('pfPic').replaceChildren(avatarEl(draft.avatar, ($('pfName').value || '?')[0].toUpperCase(), 'var(--green)', 'pfp')); }
-function openProfile() { draft = Object.assign({}, profile); $('pfName').value = profile.name; drawPfp(); $('profile').showModal(); }
-$('pfName').oninput = drawPfp;
-$('pfClear').onclick = () => { draft.avatar = ''; drawPfp(); };
-$('pfFile').onchange = async e => {
-  const file = e.target.files[0]; e.target.value = '';
-  if (!file) return;
+// ---------- signed out: log in / sign up ----------
+async function renderSignedOut() {
+  $('accTitle').textContent = 'Your account';
+  const err = errBox(), email = el('input', { id: 'email', type: 'email', autocomplete: 'email', required: '' }), pass = el('input', { id: 'pass', type: 'password', autocomplete: authTab === 'login' ? 'current-password' : 'new-password', required: '', minlength: 6 });
+  const submit = el('button', { class: 'btn go', text: authTab === 'login' ? 'Log in' : 'Create account' });
+  const form = el('form', { class: 'body', style: 'padding:0' }, el('label', { for: 'email', text: 'Email' }), email, el('label', { for: 'pass', text: 'Password' }), pass, submit, err);
+  form.onsubmit = e => { e.preventDefault(); busy(submit, err, async () => {
+    if (authTab === 'login') { await identity.login(email.value, pass.value); await refresh(); }
+    else { const u = await identity.signup(email.value, pass.value); notice = u && u.confirmedAt ? '' : `Check ${email.value} for a confirmation link, then log in.`; authTab = 'login'; await refresh(); }
+  }); };
+  const kids = [el('div', { class: 'tabs' }, ...[['login', 'Log in'], ['signup', 'Sign up']].map(([t, label]) => el('button', { class: authTab === t ? 'on' : '', text: label, onclick: () => { authTab = t; notice = ''; renderSignedOut(); } })))];
+  if (notice) kids.push(el('p', { class: 'note', text: notice }));
+  kids.push(form);
   try {
-    const img = await createImageBitmap(file), c = el('canvas'), s = Math.min(img.width, img.height);
-    c.width = c.height = 80; // small square JPEG so it travels with every table update
-    c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 80, 80);
-    draft.avatar = c.toDataURL('image/jpeg', 0.82); drawPfp();
-  } catch { $('pfPic').append(el('div', { class: 'status', text: 'That file is not an image this browser can read.' })); }
-};
-$('profile').addEventListener('close', () => {
-  if ($('profile').returnValue !== 'save') return;
-  profile = { name: clean($('pfName').value), avatar: validAvatar(draft.avatar) };
-  store.set('tt-name', profile.name); store.set('tt-avatar', profile.avatar);
-  if (state) act({ t: 'hello', name: profile.name, avatar: profile.avatar }); else render();
-});
-
-// ---------- input: drag and drop + click to move ----------
-const sqAt = e => { const r = boardEl.getBoundingClientRect(), w = T.width(g0()), x = Math.floor((e.clientX - r.left) / r.width * w), y = Math.floor((e.clientY - r.top) / r.height * 8); if (x < 0 || x >= w || y < 0 || y > 7) return -1; const fl = flipped(); return (fl ? y : 7 - y) * w + (fl ? w - 1 - x : x); };
-const canMove = i => { const p = state && state.board[i]; return p && !state.result && p.s === state.turn && state.seats[p.s] === myPid; };
-boardEl.addEventListener('pointerdown', e => {
-  const i = sqAt(e); if (i < 0 || !state) return;
-  if (sel >= 0 && i !== sel && T.movesFrom(state, sel).some(m => m.to === i) && !canMove(i)) return tryMove(sel, i);
-  if (canMove(i)) {
-    const p = state.board[i];
-    drag = { from: i, id: p.id, el: pieceEls.get(p.id), x: e.clientX, y: e.clientY, moved: false, wasSel: sel === i };
-    sel = i; render(); boardEl.setPointerCapture(e.pointerId);
-  } else if (sel >= 0) { sel = -1; render(); }
-});
-boardEl.addEventListener('pointermove', e => {
-  if (!drag) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
-  drag.moved = true;
-  const r = boardEl.getBoundingClientRect(), w = r.width / T.width(state), h = r.height / 8;
-  drag.el.classList.add('drag');
-  drag.el.style.transform = `translate(${e.clientX - r.left - w / 2}px,${e.clientY - r.top - h / 2}px)`;
-  boardEl.querySelectorAll('.hover').forEach(x => x.remove());
-  const i = sqAt(e);
-  if (i >= 0 && T.movesFrom(state, drag.from).some(m => m.to === i)) boardEl.append(el('div', { class: 'hl hover', style: place(i) }));
-});
-function endDrag(e) {
-  if (!drag) return;
-  const d = drag; drag = null;
-  d.el.classList.remove('drag');
-  boardEl.querySelectorAll('.hover').forEach(x => x.remove());
-  const i = e.type === 'pointerup' ? sqAt(e) : -1;
-  if (d.moved && i >= 0 && i !== d.from && T.movesFrom(state, d.from).some(m => m.to === i)) { d.el.style.transition = 'none'; tryMove(d.from, i); requestAnimationFrame(() => d.el.style.transition = ''); return; }
-  if (!d.moved && d.wasSel) sel = -1; // second click on the same piece deselects
-  render(); // illegal drop: snaps back with the transition
-}
-boardEl.addEventListener('pointerup', endDrag);
-boardEl.addEventListener('pointercancel', endDrag);
-function tryMove(from, to) {
-  const n = T.play(state, from, to); sel = -1;
-  if (!n) return render();
-  if (role === 'host') commit(n); else { state = n; render(); send({ t: 'move', from, to }); }
+    const s = await identity.getSettings();
+    const providers = Object.entries((s && (s.providers || s.external)) || {}).filter(([k, on]) => on === true && ['google', 'github', 'gitlab', 'bitbucket'].includes(k)).map(([k]) => k);
+    providers.forEach(p => kids.push(el('button', { class: 'btn', text: 'Continue with ' + p[0].toUpperCase() + p.slice(1), onclick: () => identity.oauthLogin(p) })));
+  } catch {}
+  kids.push(el('p', { class: 'note', text: 'You can play without an account. An account lets you add friends, chat and send table invites.' }));
+  acc().replaceChildren(...kids);
 }
 
-// ---------- hosting: the creator's tab is the authority and runs the bots ----------
-function fresh(extra, m) { return Object.assign(T.newGame(m), extra); }
-function commit(n) {
-  state = n;
-  if (state.code) store.set('tt-host-' + state.code, JSON.stringify(state));
-  conns.forEach(c => c.open && c.send({ t: 'state', s: state }));
-  render();
-  clearTimeout(botTimer);
-  if (!state.result && state.seats[state.turn] === BOT) botTimer = setTimeout(() => {
-    const g = state, m = !g.result && g.seats[g.turn] === BOT && T.botMove(g);
-    if (m) commit(T.play(g, m.from, m.to));
-  }, 650);
+// ---------- first sign-in or edit: username, name, picture ----------
+function renderProfileForm(existing) {
+  $('accTitle').textContent = existing ? 'Edit profile' : 'Pick a username';
+  draftAvatar = existing ? existing.avatar : '';
+  const err = errBox(), pic = el('div');
+  const user = el('input', { id: 'uname', value: existing ? existing.username : '', maxlength: 20, autocomplete: 'username', pattern: '[a-z0-9_]{3,20}', required: '' });
+  const name = el('input', { id: 'dname', value: existing ? existing.displayName : '', maxlength: 18, required: '' });
+  const drawPic = () => pic.replaceChildren(avatar({ avatar: draftAvatar, displayName: name.value || user.value }, true));
+  user.oninput = () => { user.value = user.value.toLowerCase().replace(/[^a-z0-9_]/g, ''); drawPic(); }; name.oninput = drawPic; drawPic();
+  const file = el('input', { id: 'pfFile', type: 'file', accept: 'image/*', hidden: '' });
+  file.onchange = async () => { if (file.files[0]) try { draftAvatar = await squareAvatar(file.files[0]); drawPic(); } catch { err.textContent = 'That file is not an image this browser can read.'; } file.value = ''; };
+  const save = el('button', { class: 'btn go', text: 'Save' });
+  const form = el('form', { class: 'body', style: 'padding:0' },
+    el('div', { class: 'row', style: 'gap:14px' }, pic, el('div', { class: 'body', style: 'padding:0;gap:6px' }, el('label', { for: 'pfFile', class: 'btn', text: 'Upload picture', style: 'text-transform:none;letter-spacing:0;color:var(--fg);font-size:14px;cursor:pointer' }), el('button', { type: 'button', class: 'btn', text: 'Remove picture', onclick: () => { draftAvatar = ''; drawPic(); } })), file),
+    el('label', { for: 'uname', text: 'Username (how friends find you)' }), user,
+    el('label', { for: 'dname', text: 'Display name' }), name,
+    el('div', { class: 'row' }, save, existing ? el('button', { type: 'button', class: 'btn', text: 'Cancel', onclick: render }) : null), err);
+  form.onsubmit = e => { e.preventDefault(); busy(save, err, async () => { await api('me', 'PUT', { username: user.value, displayName: name.value, avatar: draftAvatar }); await refresh(); }); };
+  acc().replaceChildren(form);
 }
-function handle(msg, pid) {
-  if (!msg || typeof msg !== 'object' || !state) return;
-  const g = state, seat = Number.isInteger(msg.seat) && msg.seat >= 0 && msg.seat < T.nSeats(g) ? msg.seat : -1;
-  const withSeat = v => { const s = g.seats.slice(); s[seat] = v; return commit(Object.assign({}, g, { seats: s })); };
-  if (msg.t === 'hello') {
-    const first = !(pid in g.names);
-    const n = Object.assign({}, g, { names: Object.assign({}, g.names, { [pid]: clean(msg.name) }), avatars: Object.assign({}, g.avatars, { [pid]: validAvatar(msg.avatar) }) });
-    if (first && !n.local && !n.seats.includes(pid) && n.seats.includes(null)) { n.seats = n.seats.slice(); n.seats[n.seats.indexOf(null)] = pid; }
-    return commit(n);
-  }
-  if (msg.t === 'sit' && seat >= 0 && (!g.seats[seat] || g.seats[seat] === BOT)) return withSeat(pid);
-  if (msg.t === 'stand' && seat >= 0 && g.seats[seat] === pid) return withSeat(null);
-  if (msg.t === 'bot' && seat >= 0 && (!g.seats[seat] || g.seats[seat] === pid)) return withSeat(BOT);
-  if (msg.t === 'unbot' && seat >= 0 && g.seats[seat] === BOT) return withSeat(null);
-  if (msg.t === 'move' && Number.isInteger(msg.from) && Number.isInteger(msg.to) && g.seats[g.turn] === pid) return commit(T.play(g, msg.from, msg.to) || g);
-  if (msg.t === 'resign' && seat >= 0 && g.seats[seat] === pid && !g.result) return commit(T.resign(g, seat));
-  if (msg.t === 'new' && pid === g.host) return commit(fresh({ code: g.code, host: g.host, seats: g.seats, names: g.names, avatars: g.avatars, local: g.local }, g.mode || '2v2'));
-}
-function act(msg) { if (role === 'host') handle(msg, myPid); else send(msg); }
-function send(msg) { if (conn && conn.open) conn.send(msg); }
-const me = () => ({ host: myPid, names: { [myPid]: profile.name }, avatars: { [myPid]: profile.avatar } });
 
-function startLocal() { role = 'host'; commit(fresh(Object.assign(me(), { local: true, seats: Array(mode === '1v1' ? 2 : 4).fill(myPid) }), mode)); }
-function host(resume) {
-  const c = resume ? resume.code : Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
-  role = 'host';
-  history.replaceState(null, '', '#' + c);
-  commit(resume || fresh(Object.assign(me(), { code: c, seats: [myPid].concat(Array(mode === '1v1' ? 1 : 3).fill(null)) }), mode));
-  if (!window.Peer) { net = 'off'; return render(); }
-  net = 'wait';
-  peer = new Peer(PREFIX + c);
-  peer.on('open', () => { net = 'on'; render(); });
-  peer.on('connection', k => {
-    k.on('open', () => { conns.push(k); k.send({ t: 'state', s: state }); });
-    k.on('data', m => { if (m && m.t === 'hello' && typeof m.pid === 'string') k.pid = m.pid.slice(0, 16); if (k.pid && k.pid !== BOT) handle(m, k.pid); });
-    k.on('close', () => { conns = conns.filter(x => x !== k); });
-  });
-  peer.on('disconnected', () => { net = 'off'; render(); setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 2000); });
-  peer.on('error', e => { if (e.type === 'unavailable-id') { peer.destroy(); setTimeout(() => host(state), 3000); } else if (e.type !== 'peer-unavailable') { net = 'off'; render(); } });
-}
-function join(c) {
-  role = 'client'; net = 'wait'; say('Connecting to table ' + c + '…');
-  if (!window.Peer) { say('Online play is not available here.'); return; }
-  if (peer) peer.destroy();
-  peer = new Peer();
-  const connect = () => {
-    conn = peer.connect(PREFIX + c, { reliable: true });
-    conn.on('open', () => { net = 'on'; conn.send({ t: 'hello', pid: myPid, name: profile.name, avatar: profile.avatar }); });
-    conn.on('data', m => { if (m && m.t === 'state' && m.s && Array.isArray(m.s.board)) { state = m.s; render(); } });
-    conn.on('close', () => { net = 'off'; render(); setTimeout(connect, 2500); });
+// ---------- signed in: profile, search, requests, friends, blocked ----------
+async function loadFriends() { friendsData = await api('friends'); }
+function person(p, sub, ...buttons) { return el('div', { class: 'person' }, avatar(p), el('div', { class: 'who' }, el('b', { text: p.displayName }), el('small', { text: '@' + p.username + (sub ? ' · ' + sub : '') })), ...buttons); }
+function act(label, cls, fn) { return el('button', { class: 'btn sm ' + cls, text: label, onclick: async e => { e.target.disabled = true; try { await fn(); await loadFriends(); render(); } catch (x) { alertBox.textContent = x.message; e.target.disabled = false; } } }); }
+let alertBox = errBox(), searchTimer = 0, lastQuery = '';
+function render() {
+  if (!acct) return renderSignedOut();
+  if (!acct.player) return renderProfileForm(null);
+  const me = acct.player, f = friendsData || { friends: [], incoming: [], outgoing: [], blocked: [] };
+  $('accTitle').textContent = 'Friends';
+  alertBox = errBox();
+  const results = el('div', { class: 'body', style: 'padding:0;gap:6px' });
+  const search = el('input', { id: 'search', placeholder: 'Find players by username', autocomplete: 'off', value: lastQuery });
+  const runSearch = async () => {
+    lastQuery = search.value.trim();
+    if (lastQuery.length < 2) return results.replaceChildren();
+    const { players } = await api('search?q=' + encodeURIComponent(lastQuery));
+    const known = u => f.friends.some(x => x.username === u) ? 'Friend' : f.outgoing.some(x => x.username === u) ? 'Requested' : f.incoming.some(x => x.username === u) ? 'Wants to be friends' : '';
+    results.replaceChildren(...(players.length ? players.map(p => person(p, known(p.username), known(p.username) ? null : act('Add friend', 'go', () => api('requests', 'POST', { username: p.username })))) : [el('p', { class: 'note', text: 'No players found.' })]));
   };
-  peer.on('open', connect);
-  peer.on('error', e => { if (e.type === 'peer-unavailable') { say(`Table ${c} was not found. The creator may have closed it. Retrying…`); setTimeout(connect, 4000); } });
+  search.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => runSearch().catch(e => alertBox.textContent = e.message), 250); };
+  const kids = [
+    person(me, '', el('button', { class: 'btn sm', text: 'Edit', onclick: () => renderProfileForm(me) }), el('button', { class: 'btn sm', text: 'Log out', onclick: async () => { await identity.logout(); acct = null; friendsData = null; render(); } })),
+    el('label', { for: 'search', text: 'Add friends' }), search, results, alertBox,
+  ];
+  if (f.incoming.length) kids.push(el('h3', { text: 'Friend requests' }), ...f.incoming.map(p => person(p, '', act('Accept', 'go', () => api(`requests/${p.username}/accept`, 'POST')), act('Decline', '', () => api(`requests/${p.username}/decline`, 'POST')))));
+  if (f.outgoing.length) kids.push(el('h3', { text: 'Sent requests' }), ...f.outgoing.map(p => person(p, 'waiting', act('Cancel', '', () => api(`requests/${p.username}/cancel`, 'POST')))));
+  kids.push(el('h3', { text: `Friends (${f.friends.length})` }));
+  if (!f.friends.length) kids.push(el('p', { class: 'note', text: 'Search for a username above to add your first friend.' }));
+  f.friends.forEach(p => {
+    const msg = el('button', { class: 'btn sm go', onclick: () => openChat(p) }, 'Message', p.unread ? el('span', { class: 'badge', text: p.unread, style: 'margin-left:6px' }) : null);
+    kids.push(person(p, '', msg, act('Unfriend', '', () => api('friends/' + p.username, 'DELETE')), act('Block', 'warn', () => api('blocks', 'POST', { username: p.username }))));
+  });
+  if (f.blocked.length) kids.push(el('h3', { text: 'Blocked' }), ...f.blocked.map(p => person(p, 'blocked', act('Unblock', '', () => api('blocks/' + p.username, 'DELETE')))));
+  acc().replaceChildren(...kids);
+  if (lastQuery) runSearch().catch(() => {});
+  const waiting = f.incoming.length + f.friends.reduce((n, p) => n + p.unread, 0);
+  $('navBadge').hidden = !waiting; $('navBadge').textContent = waiting;
 }
-function leave() { clearTimeout(botTimer); if (peer) peer.destroy(); peer = conn = null; conns = []; state = null; role = null; sel = -1; history.replaceState(null, '', location.pathname + location.search); render(); }
 
-$('navRules').onclick = () => $('rules').showModal();
-$('closeRules').onclick = () => $('rules').close();
-$('navPlay').onclick = () => { if (!state) $('bigBtn').focus(); };
-$('navInvite').onclick = () => state && !state.local ? copyLink() : say('Create an online table first, then share its link.');
-$('meBtn').onclick = openProfile;
-new ResizeObserver(sizeBoard).observe(document.querySelector('main'));
-// A reload of the creator's tab resumes its table; anyone else with a code in the link gets the join card.
-const saved = code() && store.get('tt-host-' + code());
-if (saved) host(JSON.parse(saved)); else render();
+// ---------- chat ----------
+let chatWith = null, chatTimer = 0, lastId = 0;
+function openChat(p) {
+  chatWith = p; lastId = 0;
+  $('chatAv').replaceChildren(avatar(p)); $('chatName').textContent = p.displayName + ' (@' + p.username + ')';
+  $('msgs').replaceChildren(el('p', { class: 'note', text: 'Loading messages…' }));
+  $('chat').showModal(); pollChat(true);
+}
+async function pollChat(first) {
+  clearTimeout(chatTimer);
+  if (!chatWith || !$('chat').open) return;
+  try {
+    const { messages } = await api(`messages/${chatWith.username}?after=0`);
+    const box = $('msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.replaceChildren(...(messages.length ? messages.map(m => el('div', { class: 'msg' + (m.mine ? ' mine' : '') }, m.body,
+      m.invite ? el('div', {}, el('a', { class: 'btn sm go', href: 'play.html#' + m.invite, text: 'Join table ' + m.invite, style: 'display:inline-block;margin-top:6px;text-decoration:none' })) : null,
+      el('small', { text: new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (m.mine ? (m.read ? ' · Seen' : ' · Sent') : '') }))) : [el('p', { class: 'note', text: 'No messages yet. Say hi, or invite them from a table on the Play page.' })]));
+    if (first || atBottom || messages.length && messages.at(-1).id !== lastId) box.scrollTop = box.scrollHeight;
+    lastId = messages.length ? messages.at(-1).id : 0;
+  } catch (e) { $('msgs').append(el('p', { class: 'err', text: e.message })); }
+  chatTimer = setTimeout(pollChat, 3000);
+}
+$('chatForm').onsubmit = async e => {
+  e.preventDefault();
+  const input = $('chatInput'), text = input.value.trim();
+  if (!text || !chatWith) return;
+  input.value = '';
+  try { await api('messages/' + chatWith.username, 'POST', { body: text }); } catch (x) { input.value = text; $('msgs').append(el('p', { class: 'err', text: x.message })); }
+  pollChat(true);
+};
+$('chatClose').onclick = () => $('chat').close();
+$('chat').addEventListener('close', async () => { chatWith = null; clearTimeout(chatTimer); if (acct && acct.player) { await loadFriends().catch(() => {}); render(); } });
+
+async function refresh() {
+  acct = await currentAccount();
+  if (acct && acct.player) await loadFriends().catch(e => { alertBox.textContent = e.message; });
+  render();
+}
+// Confirmation, OAuth and password links land here with a token in the URL hash.
+try { const r = await identity.handleAuthCallback(); if (r && r.type === 'signup') notice = 'Email confirmed. Welcome!'; } catch (e) { notice = e.message; }
+await refresh();
+setInterval(async () => { if (acct && acct.player && !$('chat').open && !document.hidden) { await loadFriends().catch(() => {}); if (!document.activeElement || document.activeElement.id !== 'search') render(); } }, 20000);
 </script>
 </body></html>
