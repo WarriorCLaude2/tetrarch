@@ -43,7 +43,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.keys().hasOnly(['members'])
         && request.resource.data.members.size() == 2 && me() in request.resource.data.members
         && id == pairOf(request.resource.data.members[0], request.resource.data.members[1])
-        && exists(/databases/$(db)/documents/requests/$(request.resource.data.members[0] == me() ? request.resource.data.members[1] : request.resource.data.members[0]) + '_' + me()));
+        && exists(/databases/$(db)/documents/requests/$((request.resource.data.members[0] == me() ? request.resource.data.members[1] : request.resource.data.members[0]) + '_' + me()));
       allow delete: if signedIn() && me() in resource.data.members;
     }
 
