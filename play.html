@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><script src="https://kit.fontawesome.com/e2a67e046f.js" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tetrarch Chess</title>
+<title>Tetrarch Chess</title><link rel="icon" href="logo.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap">
 <style>
@@ -13,7 +13,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--s2);outline-off
 .app{display:grid;grid-template-columns:170px minmax(0,1fr) 380px;gap:24px;min-height:100%;padding-right:max(16px,env(safe-area-inset-right,0px))}
 nav{background:var(--side);padding:14px 10px;display:flex;flex-direction:column;gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px))}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;padding:4px 6px 14px}
-.logo svg{width:30px;height:30px}
+.logo img{width:36px;height:36px}
 nav button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-weight:700;font-size:16px;text-align:left}
 nav button:hover{background:#ffffff10}
 .me{margin-top:auto;color:var(--fg)}.me .av{width:28px;height:28px}
@@ -97,7 +97,7 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
 
 <div class="app">
   <nav>
-    <div class="logo"><svg viewBox="0 0 48 50"><use href="#crown"/></svg>Tetrarch</div>
+    <div class="logo"><img src="logo.png" alt="" width="36" height="36">Tetrarch</div>
     <button id="navHome"><i class="fa-solid fa-house"></i> <span>Home</span></button>
     <button id="navPlay"><i class="fa-solid fa-chess-pawn"></i> <span>Play</span></button>
     <button id="navRules"><i class="fa-solid fa-book-open"></i> <span>Rules</span></button>
@@ -487,5 +487,5 @@ try {
   }
 } catch {}
 </script>
-<script type="module" src="social.js?v=3"></script>
+<script type="module" src="social.js?v=4"></script>
 </body></html>

@@ -13,7 +13,7 @@ const css = `
 .dock .dot{position:absolute;top:1px;right:1px;min-width:17px;height:17px;border-radius:9px;background:#e0443a;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px;line-height:1}
 .sav{width:36px;height:36px;border-radius:4px;background:var(--green);display:grid;place-items:center;font-weight:800;color:#1b1a18;flex:none;overflow:hidden}
 .sav img{width:100%;height:100%;object-fit:cover}
-.pop{position:fixed;left:176px;bottom:10px;width:min(370px,calc(100vw - 20px));height:min(560px,calc(100vh - 20px));background:#262421;border:1px solid #3d3a35;border-radius:8px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;z-index:50;overflow:hidden}
+.pop{position:fixed;left:170px;bottom:8px;width:min(370px,calc(100vw - 20px));height:min(560px,calc(100vh - 20px));background:#262421;border:1px solid #3d3a35;border-radius:8px;box-shadow:0 12px 40px #000a;display:flex;flex-direction:column;z-index:50;overflow:hidden}
 .pop[hidden]{display:none}
 .pop .ptabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #3d3a35}
 .pop .ptabs button{padding:14px;font-weight:800;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;display:flex;gap:6px;justify-content:center;align-items:center}
@@ -22,7 +22,7 @@ const css = `
 .pop .pfoot{border-top:1px solid #3d3a35;padding:12px 14px;display:flex;gap:8px;align-items:center}
 .pop .pfoot button,.pop .pfoot a{font-weight:700;display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--fg)}
 .pop .search{position:relative;margin-bottom:6px}
-.pop .search i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.pop .search > :first-child{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .pop .search input{font:inherit;color:var(--fg);background:#1c1b19;border:1px solid #3d3a35;border-radius:6px;padding:9px 10px 9px 34px;width:100%}
 .pop .prow{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:6px;min-width:0}
 .pop .prow:hover{background:#ffffff0a}
