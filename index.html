@@ -16,6 +16,7 @@ nav{background:var(--side);padding:14px 10px;display:flex;flex-direction:column;
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;padding:4px 6px 14px;text-decoration:none}
 .logo svg{width:30px;height:30px}
 nav a.item{display:flex;align-items:center;gap:10px;padding:10px;border-radius:6px;font-weight:700;font-size:16px;text-decoration:none}
+nav a.item.me{margin-top:auto}nav a.item.me .av{width:28px;height:28px}
 nav a.item:hover,nav a.item.on{background:#ffffff10}
 main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px 24px;align-items:start}
 .hero{background:var(--panel);border-radius:10px;padding:32px;display:flex;flex-direction:column;gap:18px}
@@ -79,6 +80,7 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
     <a class="item on" href="index.html"><i class="fa-solid fa-house"></i> Home</a>
     <a class="item" href="play.html"><i class="fa-solid fa-chess-pawn"></i> Play</a>
     <a class="item" href="#account"><i class="fa-solid fa-user-group"></i> Friends <span class="badge" id="navBadge" hidden></span></a>
+    <a class="item me" id="meNav" href="play.html" title="Your profile"></a>
   </nav>
   <main>
     <section class="hero">
@@ -112,10 +114,11 @@ import { identity, api, currentAccount, squareAvatar } from './account.js';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) k === 'text' ? e.textContent = attrs[k] : k.startsWith('on') ? e.addEventListener(k.slice(2), attrs[k]) : e.setAttribute(k, attrs[k]); kids.forEach(c => c != null && e.append(c)); return e; };
 const avatar = (p, big) => { const d = el('div', { class: 'av' + (big ? ' big' : '') }); if (p.avatar) d.append(el('img', { src: p.avatar, alt: '' })); else d.textContent = (p.displayName || p.username || '?')[0].toUpperCase(); return d; };
+{ const n = localStorage.getItem('tt-name') || 'Profile', a = localStorage.getItem('tt-avatar'), d = document.createElement('div'); d.className = 'av'; if (a && a.startsWith('data:image/')) { const i = new Image(); i.src = a; i.alt = ''; d.append(i); } else d.textContent = n[0].toUpperCase(); document.getElementById('meNav').append(d, n); }
 let acct = null, friendsData = null, authTab = 'login', notice = '', draftAvatar = '';
 const acc = () => $('acc');
 const errBox = () => el('div', { class: 'err', role: 'alert' });
-async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = e.message || String(e); } finally { btn.disabled = false; } }
+async function busy(btn, box, fn) { btn.disabled = true; box.textContent = ''; try { await fn(); } catch (e) { box.textContent = /AuthError|Failed to fetch|404/.test(e.name + ' ' + e.message) && !location.host.endsWith('netlify.app') ? 'Accounts only work on tetrarch.netlify.app, which is paused right now. You can still play without an account.' : e.message || String(e); } finally { btn.disabled = false; } }
 
 // ---------- signed out: log in / sign up ----------
 async function renderSignedOut() {
