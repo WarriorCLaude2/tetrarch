@@ -178,5 +178,6 @@ async function refresh() {
 try { const r = await identity.handleAuthCallback(); if (r && r.type === 'signup') notice = 'Email confirmed. Welcome!'; } catch (e) { notice = e.message; }
 await refresh();
 </script>
-<script type="module" src="social.js?v=4"></script>
+<script src="sfx.js"></script>
+<script type="module" src="social.js?v=5"></script>
 </body></html>

@@ -83,8 +83,12 @@ async function reload() {
     data = await api('friends');
     if (panel === 'messages' && !chatWith) convos = (await api('conversations')).conversations;
   } catch (e) { showErr(e); }
+  const c = counts(), total = c.requests + c.unread;
+  if (lastTotal >= 0 && total > lastTotal && window.sfx) sfx('notify'); // new message or friend request
+  lastTotal = total;
   drawDock(); if (panel && !chatWith) drawPanel();
 }
+let lastTotal = -1;
 const showErr = e => pop.querySelector('.pbody')?.prepend(el('p', { class: 'err', role: 'alert', text: e.message }));
 const doThen = fn => async e => { e.currentTarget.disabled = true; try { await fn(); } catch (x) { showErr(x); } reload(); };
 const tabs = (key, list) => el('div', { class: 'ptabs' }, ...list.map(([t, label, n]) => el('button', { class: tab[key] === t ? 'on' : '', onclick: () => { tab[key] = t; drawPanel(); } }, label, n ? el('span', { class: 'dot', style: 'position:static', text: n }) : null)));

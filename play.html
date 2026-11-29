@@ -102,6 +102,7 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
     <button id="navPlay"><i class="fa-solid fa-chess-pawn"></i> <span>Play</span></button>
     <button id="navRules"><i class="fa-solid fa-book-open"></i> <span>Rules</span></button>
     <button id="navInvite"><i class="fa-solid fa-link"></i> <span>Invite</span></button>
+    <button id="navSound"><i class="fa-solid fa-volume-high"></i> <span>Sound on</span></button>
     <button class="me" id="meBtn" title="Your profile"></button>
   </nav>
   <main>
@@ -174,6 +175,7 @@ nav i.fa-solid{width:22px;text-align:center;color:#c9c9c4}
 </div></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="sfx.js"></script>
 <script src="engine.js"></script>
 <script>
 const T = window.Tetrarch, $ = id => document.getElementById(id), boardEl = $('board');
@@ -212,8 +214,19 @@ function sizeBoard() {
   document.documentElement.style.setProperty('--bw', Math.max(260, Math.min(m.clientWidth - 18, (innerHeight - 150) * w / 8, 900)) + 'px');
   boardEl.style.aspectRatio = w + '/8'; boardEl.style.setProperty('--cw', 100 / w + '%');
 }
+let heardLen = -1;
+function playSounds() {
+  if (!state) { heardLen = -1; return; }
+  const n = state.history.length, was = heardLen; heardLen = n;
+  if (was < 0 || n < was) return n === 0 && sfx('start');
+  if (n === was) return;
+  const h = state.history.slice(was).filter(x => !x.pass).at(-1);
+  if (h) sfx(h.check ? 'check' : h.castle ? 'castle' : h.cap ? 'capture' : 'move');
+  if (state.result) setTimeout(() => sfx('end'), 250);
+}
 function render() {
   const g = g0(), w = T.width(g);
+  playSounds();
   if (shownMode !== w) { shownMode = w; pieceEls.forEach(e => e.remove()); pieceEls.clear(); sizeBoard(); }
   boardEl.querySelectorAll('.sq,.hl').forEach(e => e.remove());
   const frag = document.createDocumentFragment();
@@ -383,6 +396,7 @@ function endDrag(e) {
   boardEl.querySelectorAll('.hover').forEach(x => x.remove());
   const i = e.type === 'pointerup' ? sqAt(e) : -1;
   if (d.moved && i >= 0 && i !== d.from && T.movesFrom(state, d.from).some(m => m.to === i)) { d.el.style.transition = 'none'; tryMove(d.from, i); requestAnimationFrame(() => d.el.style.transition = ''); return; }
+  if (d.moved && i >= 0 && i !== d.from) sfx('illegal');
   if (!d.moved && d.wasSel) sel = -1; // second click on the same piece deselects
   render(); // illegal drop: snaps back with the transition
 }
@@ -468,6 +482,8 @@ $('closeRules').onclick = () => $('rules').close();
 $('navPlay').onclick = () => { if (!state) $('bigBtn').focus(); };
 $('navInvite').onclick = () => state && !state.local ? copyLink() : say('Create an online table first, then share its link.');
 $('meBtn').onclick = openProfile;
+const drawSound = () => $('navSound').replaceChildren(el('i', { class: 'fa-solid fa-volume-' + (sfxOn() ? 'high' : 'xmark') }), ' ', el('span', { text: sfxOn() ? 'Sound on' : 'Sound off' }));
+$('navSound').onclick = () => { sfxToggle(); drawSound(); sfx('move'); }; drawSound();
 $('navHome').onclick = () => { location.href = 'index.html'; };
 new ResizeObserver(sizeBoard).observe(document.querySelector('main'));
 // A reload of the creator's tab resumes its table; anyone else with a code in the link gets the join card.
@@ -487,5 +503,5 @@ try {
   }
 } catch {}
 </script>
-<script type="module" src="social.js?v=4"></script>
+<script type="module" src="social.js?v=5"></script>
 </body></html>
